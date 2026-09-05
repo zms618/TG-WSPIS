@@ -61,4 +61,3 @@ This repository currently hosts the project overview. We plan to add:
 ## Contact
 
 For questions about the project, please contact [Cheng He](mailto:241027149@fzu.edu.cn).
-

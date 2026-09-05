@@ -28,4 +28,3 @@ wandb/
 *.ckpt
 *.pth
 *.pt
-
