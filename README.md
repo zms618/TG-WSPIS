@@ -103,7 +103,7 @@ data/T3G/
     └── test/{img,mask}   +  test.json
 ```
 
-Each JSON file stores, per image, the three granular captions (global proportion / spatial distribution / fused information) used for text supervision. Caption-generation instructions will be added to the release plan below.
+Each JSON file stores the three granular captions used for text supervision: global proportion, spatial distribution, and fused information.
 
 ## Usage
 
@@ -129,25 +129,13 @@ python gen_main.py
 
 Checkpoints are saved under `./ckpt/{dataset_name}/{description}/` per epoch; the best model is selected by validation mIoU.
 
-## Release Plan
-
-- [x] training and evaluation code;
-- [x] environment requirements;
-- [x] benchmark download (Baidu Netdisk) and data layout;
-- [ ] caption-generation instructions;
-- [ ] pretrained checkpoints, where permitted.
-
 ## Authors
 
 Cheng He, Yunhang Shen, Sheng Lian, Jipeng Wu, Chunxu Yang, Fufeng Chen, Xuri Ge, and Fuhai Chen.
 
-## Citation
+## Third-Party Notice
 
-The BibTeX entry will be added when the official proceedings metadata becomes available.
-
-## License
-
-This project is released for research purposes. The vendored `CLIP/` directory follows the original MIT license, see [CLIP/LICENSE](CLIP/LICENSE).
+Third-party components retain their original licenses. The vendored `CLIP/` directory follows the original MIT license; see [CLIP/LICENSE](CLIP/LICENSE).
 
 ## Contact
 
