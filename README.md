@@ -83,11 +83,11 @@ cd ..
 
 This installs PyTorch, the imaging stack, and CLIP together with its tokenizer dependencies (ftfy, regex, tqdm). For GPU training, install the PyTorch CUDA build matching your system from [pytorch.org](https://pytorch.org).
 
-## Data Preparation
+## Data and Pretrained Checkpoints
 
-Both benchmarks (images, masks, and the three-granular captions) can be downloaded from:
+The shared archive includes both T3G benchmarks (images, masks, and three-granular captions) and pretrained checkpoints:
 
-- **Baidu Netdisk**: [TG-WSPIS-T3G benchmarks](https://pan.baidu.com/s/15ND9k1muIAuikecaeN0ibA) (extraction code: `n17f`)
+- **Baidu Netdisk**: [TG-WSPIS datasets and pretrained checkpoints](https://pan.baidu.com/s/15ND9k1muIAuikecaeN0ibA) (extraction code: `n17f`)
 
 After downloading, place the data under `./data/T3G` (this directory is git-ignored):
 
@@ -104,6 +104,8 @@ data/T3G/
 ```
 
 Each JSON file stores the three granular captions used for text supervision: global proportion, spatial distribution, and fused information.
+
+Place the pretrained weights under the checkpoint directory configured in `src/config.py`. The validation and pseudo-mask generation entry points load checkpoints from `./ckpt` by default.
 
 ## Usage
 
