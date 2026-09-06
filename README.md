@@ -72,15 +72,16 @@ conda create -n TG-WSPIS python=3.10.16
 conda activate TG-WSPIS
 ```
 
-2. Install the vendored CLIP package:
+2. Install Python dependencies and the vendored CLIP package:
 
 ```bash
+pip install -r requirements.txt
 cd CLIP
 pip install -e .
 cd ..
 ```
 
-This installs CLIP together with its base dependencies (torch, torchvision, ftfy, regex, tqdm).
+This installs PyTorch, the imaging stack, and CLIP together with its tokenizer dependencies (ftfy, regex, tqdm). For GPU training, install the PyTorch CUDA build matching your system from [pytorch.org](https://pytorch.org).
 
 ## Data Preparation
 
