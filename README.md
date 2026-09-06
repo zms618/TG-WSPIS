@@ -87,7 +87,7 @@ This installs PyTorch, the imaging stack, and CLIP together with its tokenizer d
 
 Both benchmarks (images, masks, and the three-granular captions) can be downloaded from:
 
-- **Baidu Netdisk**: [TG-WSPIS-T3G benchmarks](https://pan.baidu.com/s/REPLACE_WITH_REAL_LINK) (extraction code: `xxxx`)
+- **Baidu Netdisk**: [TG-WSPIS-T3G benchmarks](https://pan.baidu.com/s/15ND9k1muIAuikecaeN0ibA) (extraction code: `n17f`)
 
 After downloading, place the data under `./data/T3G` (this directory is git-ignored):
 
