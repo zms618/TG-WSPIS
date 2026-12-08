@@ -56,11 +56,9 @@ Use `WSSS4LUAD-T3G` for the lung benchmark. Evaluation reports mIoU for the save
 
 Cheng He, Yunhang Shen, Sheng Lian, Jipeng Wu, Chunxu Yang, Fufeng Chen, Xuri Ge, and Fuhai Chen.
 
-## Third-Party Notice
+## Acknowledgments
 
-Third-party components retain their original licenses. The vendored `CLIP/` directory follows the original MIT license; see [CLIP/LICENSE](CLIP/LICENSE).
-
-TG-WSPIS uses Grad-ECLIP for class-specific heatmaps. See [Zhao et al., Gradient-based Visual Explanation for Transformer-based CLIP (ICML 2024)](https://proceedings.mlr.press/v235/zhao24p.html) and the [official Grad-ECLIP implementation](https://github.com/Cyang-Zhao/Grad-Eclip).
+[CLIP](https://github.com/openai/CLIP) · [Grad-ECLIP](https://github.com/Cyang-Zhao/Grad-Eclip)
 
 ## Contact
 
