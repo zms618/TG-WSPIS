@@ -1,21 +1,15 @@
-import os
+from pathlib import Path
 
-import pkg_resources
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
 
+
+requirements = (Path(__file__).parent / "requirements.txt").read_text(encoding="utf-8")
 setup(
     name="clip",
-    py_modules=["clip"],
     version="1.0",
-    description="",
     author="OpenAI",
     packages=find_packages(exclude=["tests*"]),
-    install_requires=[
-        str(r)
-        for r in pkg_resources.parse_requirements(
-            open(os.path.join(os.path.dirname(__file__), "requirements.txt"))
-        )
-    ],
+    install_requires=requirements.splitlines(),
     include_package_data=True,
-    extras_require={'dev': ['pytest']},
+    extras_require={"dev": ["pytest"]},
 )

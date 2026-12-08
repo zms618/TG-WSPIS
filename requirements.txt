@@ -6,3 +6,4 @@ Pillow
 regex
 scikit-image
 tqdm
+./CLIP
