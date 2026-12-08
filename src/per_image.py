@@ -69,7 +69,7 @@ class PerImageEvaluator(CLIPEvaluator):
         per_image_stats: List[Dict[str, Any]] = []
 
         # 2. 遍历 dataloader，逐张图做预测并记录混淆矩阵
-        for batch in tqdm(self.dataloader, desc=f"Evaluating epoch {epoch} (per-image)"):
+        for batch in tqdm(self.dataloader, desc=f"Evaluating epoch {epoch}"):
             images = batch["image"].to(self.device)
             gt = batch["gt"]          # (B,1,H,W)
             captions = batch["caption"]

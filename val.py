@@ -50,8 +50,10 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
         raise ValueError("Inference output did not cover the release manifest in order")
     confusion = np.stack([row["confusion"] for row in rows])
     tp, fp, fn = confusion.sum(axis=0).T
-    class_iou = tp / np.maximum(tp + fp + fn, 1)
-    miou = float(class_iou.mean())
+    miou = float(np.mean(tp / np.maximum(tp + fp + fn, 1)))
+    mdice = float(np.mean(2 * tp / np.maximum(2 * tp + fp + fn, 1)))
+    mprecision = float(np.mean(tp / np.maximum(tp + fp, 1)))
+    mrecall = float(np.mean(tp / np.maximum(tp + fn, 1)))
     paper_miou = PAPER_MIOU[args.dataset]
     result = {
         "dataset": args.dataset,
@@ -60,14 +62,21 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
         "epoch": epoch,
         "checkpoint": str(checkpoint),
         "miou": miou,
+        "mdice": mdice,
+        "mprecision": mprecision,
+        "mrecall": mrecall,
         "paper_miou": paper_miou,
         "miou_delta_pp": (miou - paper_miou) * 100,
     }
     output = args.output / f"{args.dataset}_{args.split}_{checkpoint.stem}"
     output.with_suffix(".json.tmp").write_text(json.dumps(result, indent=2) + "\n")
     output.with_suffix(".json.tmp").replace(output.with_suffix(".json"))
-    print(f"{args.dataset} {args.split} {checkpoint.stem}: mIoU {result['miou']:.2%}", flush=True)
-    return result["miou"]
+    print(
+        f"{args.dataset} {args.split} {checkpoint.stem}: mIoU {miou:.2%}, "
+        f"mDice {mdice:.2%}, mPrecision {mprecision:.2%}, mRecall {mrecall:.2%}",
+        flush=True,
+    )
+    return miou
 
 
 def main():
