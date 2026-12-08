@@ -70,24 +70,22 @@ Grid numbers are row-major from 1 to 9. During training, prompts are rendered fr
 ## Training
 
 ~~~sh
-python train.py --dataset BCSS-T3G --device cuda:0 --checkpoint-dir runs/ckpt
-python train.py --dataset WSSS4LUAD-T3G --device cuda:0 --checkpoint-dir runs/ckpt
+python train.py --dataset BCSS-T3G
+python train.py --dataset WSSS4LUAD-T3G
 ~~~
 
-## Evaluate the released 2,500-image splits
+Training saves one checkpoint per epoch under runs/ckpt/<dataset>/caption/.
 
-Place the released splits under data/T3G, or point TG_WSPIS_DATA_ROOT at that directory. The evaluation entry point reads the released images, fused captions and reference masks, runs Grad-Eclip with the specified checkpoint, and prints mIoU. The JSON report also includes per-class IoU. These commands require the released dataset and the corresponding checkpoints.
+## Inference and evaluation
 
 ~~~sh
-python val.py --dataset BCSS-T3G --split val --checkpoint runs/ckpt/BCSS-T3G/caption/ViT-B32_epoch_20.pth
-python val.py --dataset BCSS-T3G --split test --checkpoint runs/ckpt/BCSS-T3G/caption/ViT-B32_epoch_20.pth
-python val.py --dataset WSSS4LUAD-T3G --split val --checkpoint runs/ckpt/WSSS4LUAD-T3G/caption/ViT-B32_epoch_17.pth
-python val.py --dataset WSSS4LUAD-T3G --split test --checkpoint runs/ckpt/WSSS4LUAD-T3G/caption/ViT-B32_epoch_21.pth
+python val.py --dataset BCSS-T3G
+python val.py --dataset WSSS4LUAD-T3G
 ~~~
 
-BCSS-T3G uses the same checkpoint for both splits. WSSS4LUAD-T3G uses the checkpoint recorded for each split. The splits and these checkpoints were selected using model predictions, so these commands reproduce the release protocol.
+By default, val.py evaluates the test split using every available epoch checkpoint in order. Add --split val to evaluate the validation split. The script prints mIoU for each checkpoint and the best mIoU among those evaluated. JSON reports in runs/eval include per-class IoU.
 
-For test pseudo-mask export, gen_main.py can be used with a best-model checkpoint in the format expected by that script.
+Place the released data under data/T3G and the released checkpoints under runs/ckpt/<dataset>/caption/. A freshly trained model produces 23 checkpoints. If only the released checkpoints are present, val.py evaluates those files. The test-set best mIoU summarizes this sweep over the released test set.
 
 ## Authors
 

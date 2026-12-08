@@ -105,7 +105,7 @@ class TrainingConfig:
         
         checkpoint_dir (str): 检查点保存目录
             示例: "./ckpt"  # 保存在当前目录下的ckpt文件夹
-            默认值: "./ckpt"
+            默认值: "runs/ckpt"
         
         save_every_epoch (bool): 是否每个epoch都保存检查点
             示例: True  # 每个epoch都保存
@@ -157,7 +157,7 @@ class TrainingConfig:
     device: str = "cuda:0"
     
     # Checkpoint settings
-    checkpoint_dir: str = "./ckpt"
+    checkpoint_dir: str = "runs/ckpt"
     save_every_epoch: bool = True
     
     def __post_init__(self):
@@ -269,15 +269,13 @@ class LossConfig:
 
 
 
-def parse_run_config(include_output=False):
+def parse_run_config():
     defaults = TrainingConfig()
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", choices=("BCSS-T3G", "WSSS4LUAD-T3G"), default=defaults.dataset_name)
     parser.add_argument("--device", default=defaults.device)
     parser.add_argument("--checkpoint-dir", default=defaults.checkpoint_dir)
     parser.add_argument("--epochs", type=int, default=defaults.num_epochs)
-    if include_output:
-        parser.add_argument("--output-dir", default="outputs")
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error("--epochs must be positive")
