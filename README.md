@@ -2,7 +2,7 @@
 
 Official repository for **TG-WSPIS: Multi-Granular Text-Guided Weakly Supervised Pathology Image Segmentation**, accepted at the **2026 IEEE International Conference on Multimedia & Expo (ICME 2026)**.
 
-[[Paper](https://zms618.github.io/papers/tg-wspis-icme-2026.pdf)] [[Poster](https://zms618.github.io/posters/tg-wspis-icme-2026.pdf)] [[Project Page](https://zms618.github.io/#publication-tg-wspis)]
+[[Paper](https://zms618.github.io/papers/tg-wspis-icme-2026.pdf)] [[Poster](https://zms618.github.io/posters/tg-wspis-icme-2026.pdf)]
 
 TG-WSPIS implements multi-granular text-guided weakly supervised pathology image segmentation with CLIP, PMCC and Grad-Eclip.
 
@@ -59,6 +59,8 @@ Cheng He, Yunhang Shen, Sheng Lian, Jipeng Wu, Chunxu Yang, Fufeng Chen, Xuri Ge
 ## Third-Party Notice
 
 Third-party components retain their original licenses. The vendored `CLIP/` directory follows the original MIT license; see [CLIP/LICENSE](CLIP/LICENSE).
+
+TG-WSPIS uses Grad-ECLIP for class-specific heatmaps. See [Zhao et al., Gradient-based Visual Explanation for Transformer-based CLIP (ICML 2024)](https://proceedings.mlr.press/v235/zhao24p.html) and the [official Grad-ECLIP implementation](https://github.com/Cyang-Zhao/Grad-Eclip).
 
 ## Contact
 
