@@ -17,7 +17,7 @@ import os
 # Add project root to path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from src.config import TrainingConfig
+from src.config import parse_run_config, TrainingConfig
 from src.generator import CLIPGenerator
 from src.utils import get_device, format_model_name
 from src.datasets import T3G_Dataset
@@ -46,11 +46,12 @@ def main():
     4. Saves segmentation results
     """
     # Configuration
+    train_config, args = parse_run_config(include_output=True)
     descriptions = ['caption']
     model_names = ["ViT-B/32"]
     hot_maps = ['Grad-Eclip']
-    device_str = "cuda:0"
-    dataset_name = "BCSS-T3G"  # 数据集名称: "BCSS-T3G" 或 "WSSS4LUAD-T3G"
+    device_str = train_config.device
+    dataset_name = train_config.dataset_name  # 数据集名称: "BCSS-T3G" 或 "WSSS4LUAD-T3G"
     # 根据数据集设置类别数
     if dataset_name == 'BCSS-T3G':
         num_classes = 4
@@ -58,8 +59,8 @@ def main():
         num_classes = 3
     else:
         raise ValueError(f"不支持的数据集名称: {dataset_name}")
-    checkpoint_dir = "./ckpt"
-    output_base_path = "./outputs/pseudo_masks"
+    checkpoint_dir = train_config.checkpoint_dir
+    output_base_path = os.path.join(args.output_dir, dataset_name)
     
     device = get_device(device_str)
     print(f"Using device: {device}")
@@ -102,8 +103,7 @@ def main():
                 )
                 
                 if not os.path.exists(checkpoint_path):
-                    print(f"Checkpoint not found: {checkpoint_path}")
-                    continue
+                    raise FileNotFoundError(checkpoint_path)
                 
                 for aug in augs:
                     print(f"Processing augmentation: {aug[0]}")

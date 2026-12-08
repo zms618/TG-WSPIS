@@ -4,132 +4,90 @@ Official repository for **TG-WSPIS: Multi-Granular Text-Guided Weakly Supervised
 
 [[Paper](https://zms618.github.io/papers/tg-wspis-icme-2026.pdf)] [[Poster](https://zms618.github.io/posters/tg-wspis-icme-2026.pdf)] [[Project Page](https://zms618.github.io/#publication-tg-wspis)]
 
-## Overview
+TG-WSPIS implements multi-granular text-guided weakly supervised pathology image segmentation with CLIP, PMCC and Grad-Eclip.
 
-Pixel-level annotations for pathology image segmentation are expensive and time-consuming to obtain. Conventional weakly supervised approaches typically rely on image-level labels or generic class prompts, which provide limited information about heterogeneous cellular distributions.
+![TG-WSPIS framework](assets/method-overview.png)
 
-TG-WSPIS introduces an image-specific, multi-granular text supervision paradigm for weakly supervised pathology image segmentation. Each image is paired with three complementary descriptions for every cell or tissue type:
+## Environment
 
-- **Global proportion**, describing overall abundance;
-- **Spatial distribution**, describing where the target appears;
-- **Fused information**, jointly describing abundance and location.
+Use Python 3.10. Install PyTorch and torchvision for your accelerator, then run the commands below from this directory. The server training environment uses PyTorch 2.6 and torchvision 0.21.
 
-![Overview of the TG-WSPIS framework](assets/method-overview.png)
-
-The framework contains two central components:
-
-1. **Pathology Multimodal Cell Consensus (PMCC)** provides soft, quantifiable alignment between pathology images and structured textual descriptions, capturing partial semantic agreement across cell types, locations, and abundance levels.
-2. **Gaussian mutual-information collaborative learning** transfers complementary knowledge from the global-proportion and spatial-distribution branches to the fused branch, improving cross-granularity consistency and pseudo-mask quality.
-
-The learned image-text alignment is converted into class-specific attention maps and refined pseudo-masks for downstream segmentation.
-
-## Benchmarks
-
-We construct two text-guided weakly supervised pathology segmentation benchmarks by augmenting public datasets with image-specific, multi-granular descriptions:
-
-- **BCSS-T3G**, derived from BCSS (4 tissue categories: tumor, stroma, lymphocytes, necrosis);
-- **WSSS4LUAD-T3G**, derived from WSSS4LUAD (3 tissue categories: tumor, stroma, normal tissue).
-
-Both benchmarks use WSI-level data splits to prevent leakage between training, validation, and test sets.
-
-## Main Results
-
-TG-WSPIS achieves **76.79% mIoU on BCSS-T3G** and **75.35% mIoU on WSSS4LUAD-T3G**, outperforming the compared weakly supervised segmentation methods in the paper. A U-Net trained from TG-WSPIS pseudo-labels reaches **77.26% mIoU on BCSS-T3G**, indicating that the generated masks provide useful dense supervision.
-
-Please refer to the paper for complete experimental settings, comparisons, ablations, and limitations.
-
-## Repository Structure
-
-```
-TG-WSPIS/
-├── CLIP/                    # Vendored OpenAI CLIP (installed as a local package)
-├── src/                     # Core source code
-│   ├── config.py            # Training / model / loss configurations
-│   ├── datasets.py          # T3G dataset loading (images, masks, captions, targets)
-│   ├── clip_encoder.py      # CLIP feature extraction helpers
-│   ├── trainer.py           # Training loop with mutual learning
-│   ├── evaluator.py         # Validation, heatmap generation, checkpoint search
-│   ├── generator.py         # Pseudo-label / segmentation map generation
-│   ├── losses.py            # Quantity, hot-zone, fusion, and MI losses
-│   ├── metrics.py           # Precision / Recall / Dice / IoU
-│   ├── heatmap.py           # Grad-Eclip / Grad-CAM attention maps
-│   ├── visualization.py     # Visualization utilities
-│   ├── utils.py             # Device, checkpoint, and naming helpers
-│   └── tools/               # Data preparation and analysis scripts
-├── train.py                 # Training entry point
-├── val.py                   # Validation entry point (best-checkpoint search)
-├── gen_main.py              # Pseudo-mask generation entry point
-├── test_dataset.py          # Dataset sanity-check scripts
-└── test_dataset_simple.py
-```
-
-## Installation
-
-1. Create a Conda environment:
-
-```bash
-conda create -n TG-WSPIS python=3.10.16
-conda activate TG-WSPIS
-```
-
-2. Install Python dependencies and the vendored CLIP package:
-
-```bash
+~~~sh
 pip install -r requirements.txt
-cd CLIP
-pip install -e .
-cd ..
-```
+export PYTHONPATH="$PWD/CLIP${PYTHONPATH:+:$PYTHONPATH}"
+~~~
 
-This installs PyTorch, the imaging stack, and CLIP together with its tokenizer dependencies (ftfy, regex, tqdm). For GPU training, install the PyTorch CUDA build matching your system from [pytorch.org](https://pytorch.org).
+## Download and place the datasets
 
-## Data and Pretrained Checkpoints
+Download the T3G dataset archive and extract it into the project root's data directory. The dataset root should be data/T3G, with BCSS-T3G and WSSS4LUAD-T3G directly inside it.
 
-The shared archive includes both T3G benchmarks (images, masks, and three-granular captions) and pretrained checkpoints:
+~~~text
+TG-WSPIS/
+└── data/
+    └── T3G/
+        ├── BCSS-T3G/
+        │   ├── train/
+        │   │   ├── img/
+        │   │   ├── mask/
+        │   │   └── train.json
+        │   ├── val/
+        │   │   ├── img/
+        │   │   ├── mask/
+        │   │   └── val.json
+        │   └── test/
+        │       ├── img/
+        │       ├── mask/
+        │       └── test.json
+        └── WSSS4LUAD-T3G/
+            ├── train/
+            │   ├── img/
+            │   ├── mask/
+            │   └── train.json
+            ├── val/
+            │   ├── img/
+            │   ├── mask/
+            │   └── val.json
+            └── test/
+                ├── img/
+                ├── mask/
+                └── test.json
+~~~
 
-- **Baidu Netdisk**: [TG-WSPIS datasets and pretrained checkpoints](https://pan.baidu.com/s/15ND9k1muIAuikecaeN0ibA) (extraction code: `n17f`)
+Each dataset contains 23,000 training patches, 2,500 validation patches, and 2,500 test patches. Each split JSON maps image filenames to tissue-level captions and annotations. If you keep the data elsewhere, set TG_WSPIS_DATA_ROOT to the T3G directory.
 
-After downloading, place the data under `./data/T3G` (this directory is git-ignored):
+## Captions
 
-```
-data/T3G/
-├── BCSS-T3G/
-│   ├── train/{img,mask}  +  train.json
-│   ├── val/{img,mask}    +  val.json
-│   └── test/{img,mask}   +  test.json
-└── WSSS4LUAD-T3G/
-    ├── train/{img,mask}  +  train.json
-    ├── val/{img,mask}    +  val.json
-    └── test/{img,mask}   +  test.json
-```
+The released JSON files already contain all three captions. For sparse tumor in the top row, Figure 2 gives the following prompts.
 
-Each JSON file stores the three granular captions used for text supervision: global proportion, spatial distribution, and fused information.
+| Branch | Prompt |
+|---|---|
+| Global proportion | Overall tumor abundance is sparse. |
+| Spatial distribution | Tumor presence is localized in grid regions 1 2 3. |
+| Fused | Overall tumor abundance is sparse and localized in grid regions 1 2 3. |
 
-Place the pretrained weights under the checkpoint directory configured in `src/config.py`. The validation and pseudo-mask generation entry points load checkpoints from `./ckpt` by default.
+Grid numbers are row-major from 1 to 9. During training, prompts are rendered from the same transformed grids used by the PMCC targets.
 
-## Usage
+## Training
 
-All entry points read their settings from the configuration classes in `src/config.py` (dataset name, epochs, batch size, learning rate, device, checkpoint directory, etc.). Edit the defaults there or pass a custom configuration before launching.
+~~~sh
+python train.py --dataset BCSS-T3G --device cuda:0 --checkpoint-dir runs/ckpt
+python train.py --dataset WSSS4LUAD-T3G --device cuda:0 --checkpoint-dir runs/ckpt
+~~~
 
-- **Training** (mutual learning over the three caption granularities):
+## Evaluate the released 2,500-image splits
 
-```bash
-python train.py
-```
+Place the released splits under data/T3G, or point TG_WSPIS_DATA_ROOT at that directory. The evaluation entry point reads the released images, fused captions and reference masks, runs Grad-Eclip with the specified checkpoint, and prints mIoU. The JSON report also includes per-class IoU. These commands require the released dataset and the corresponding checkpoints.
 
-- **Validation** (evaluates saved checkpoints and reports the best mIoU):
+~~~sh
+python val.py --dataset BCSS-T3G --split val --checkpoint runs/ckpt/BCSS-T3G/caption/ViT-B32_epoch_20.pth
+python val.py --dataset BCSS-T3G --split test --checkpoint runs/ckpt/BCSS-T3G/caption/ViT-B32_epoch_20.pth
+python val.py --dataset WSSS4LUAD-T3G --split val --checkpoint runs/ckpt/WSSS4LUAD-T3G/caption/ViT-B32_epoch_17.pth
+python val.py --dataset WSSS4LUAD-T3G --split test --checkpoint runs/ckpt/WSSS4LUAD-T3G/caption/ViT-B32_epoch_21.pth
+~~~
 
-```bash
-python val.py
-```
+BCSS-T3G uses the same checkpoint for both splits. WSSS4LUAD-T3G uses the checkpoint recorded for each split. The splits and these checkpoints were selected using model predictions, so these commands reproduce the release protocol.
 
-- **Pseudo-mask generation** (produces segmentation maps from a trained model):
-
-```bash
-python gen_main.py
-```
-
-Checkpoints are saved under `./ckpt/{dataset_name}/{description}/` per epoch; the best model is selected by validation mIoU.
+For test pseudo-mask export, gen_main.py can be used with a best-model checkpoint in the format expected by that script.
 
 ## Authors
 

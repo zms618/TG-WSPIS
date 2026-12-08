@@ -174,7 +174,7 @@ def clip_encode_dense(x: torch.Tensor,
         clip_inres = model.visual.input_resolution
     
     # Modified from CLIP
-    x = x.half()
+    x = x.to(dtype=model.visual.conv1.weight.dtype)
     x = model.visual.conv1(x)
     feah, feaw = x.shape[-2:]
     

@@ -30,6 +30,7 @@ This module contains all hyperparameters and configuration settings for training
     )
 """
 
+import argparse
 from dataclasses import dataclass
 from typing import List
 
@@ -100,7 +101,7 @@ class TrainingConfig:
             示例: "cuda:0"  # 使用第0块GPU
             示例: "cuda:3"  # 使用第3块GPU
             示例: "cpu"  # 使用CPU
-            默认值: "cuda:0"
+            默认值: "cuda:3"
         
         checkpoint_dir (str): 检查点保存目录
             示例: "./ckpt"  # 保存在当前目录下的ckpt文件夹
@@ -148,7 +149,7 @@ class TrainingConfig:
     scheduler_gamma: float = 0.9
     
     # Loss function settings
-    # NOTE: keep these defaults aligned with the training entry point (train.py)
+    # NOTE: keep defaults consistent with the original paper code (CLIP/1train.py)
     mutual_info_eta: float = 0.0001
     mutual_info_start_epoch: int = 12
     
@@ -266,3 +267,20 @@ class LossConfig:
     loss2_weight: float = 1.0
     loss3_weight: float = 1.0
 
+
+
+def parse_run_config(include_output=False):
+    defaults = TrainingConfig()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", choices=("BCSS-T3G", "WSSS4LUAD-T3G"), default=defaults.dataset_name)
+    parser.add_argument("--device", default=defaults.device)
+    parser.add_argument("--checkpoint-dir", default=defaults.checkpoint_dir)
+    parser.add_argument("--epochs", type=int, default=defaults.num_epochs)
+    if include_output:
+        parser.add_argument("--output-dir", default="outputs")
+    args = parser.parse_args()
+    if args.epochs < 1:
+        parser.error("--epochs must be positive")
+    config = TrainingConfig(dataset_name=args.dataset, device=args.device,
+                            checkpoint_dir=args.checkpoint_dir, num_epochs=args.epochs)
+    return config, args

@@ -8,7 +8,6 @@ from PIL import Image
 import random
 import torch
 from torchvision.transforms import functional as F
-import torch.nn.functional as Func
 
 
 class T3G_Dataset(Dataset):
@@ -30,52 +29,17 @@ class T3G_Dataset(Dataset):
             self.description = 'captionC'
         self.val_aug = val_aug
         
-        if dataset_name == 'BCSS-T3G':
-            print(dataset_name)
-            print("bcss")
-            # T3G 数据目录（仓库相对路径）
-            base_path = os.path.join('./data/T3G', dataset_name)
-            if mode == 'train':
-                self.path = os.path.join(base_path, 'train/img')
-                self.gt_path = os.path.join(base_path, 'train/mask')
-                self.path_caption = os.path.join(base_path, 'train/train.json')
-            elif mode == "test":
-                print("split: test")
-                self.path = os.path.join(base_path, 'test/img')
-                self.gt_path = os.path.join(base_path, 'test/mask')
-                self.path_caption = os.path.join(base_path, 'test/test.json')
-            else:  # val
-                print("split: val")
-                self.path = os.path.join(base_path, 'val/img')
-                self.gt_path = os.path.join(base_path, 'val/mask')
-                self.path_caption = os.path.join(base_path, 'val/val.json')
-        elif dataset_name == 'WSSS4LUAD-T3G':
-            print(dataset_name)
-            print("w")
-            # T3G 结构化数据目录
-            base_path = os.path.join('./data/T3G', dataset_name)
-            if mode == 'train':
-                self.path = os.path.join(base_path, 'train/img')
-                self.gt_path = os.path.join(base_path, 'train/mask')
-                self.path_caption = os.path.join(base_path, 'train/train.json')
-            elif mode == "test":
-                print("split: test")
-                self.path = os.path.join(base_path, 'test/img')
-                self.gt_path = os.path.join(base_path, 'test/mask')
-                self.path_caption = os.path.join(base_path, 'test/test.json')
-            else:  # val
-                print("split: val")
-                self.path = os.path.join(base_path, 'val/img')
-                self.gt_path = os.path.join(base_path, 'val/mask')
-                self.path_caption = os.path.join(base_path, 'val/val.json')
-        else:
-            raise ValueError(f"Unsupported dataset name: {dataset_name}. Please use 'BCSS-T3G' or 'WSSS4LUAD-T3G'")
-        
-        self.captions = json.load(open(self.path_caption))
-        self.list = os.listdir(self.path)
-        self.gt_list = os.listdir(self.gt_path)
-        self.list.sort()
-        self.gt_list.sort()
+        if dataset_name not in {"BCSS-T3G", "WSSS4LUAD-T3G"}:
+            raise ValueError(f"Unsupported dataset: {dataset_name}")
+        if mode not in {"train", "val", "test"}:
+            raise ValueError(f"Unsupported split: {mode}")
+        split_dir = os.path.join(os.environ.get("TG_WSPIS_DATA_ROOT", "data/T3G"), dataset_name, mode)
+        self.path = os.path.join(split_dir, "img")
+        self.gt_path = os.path.join(split_dir, "mask")
+        self.path_caption = os.path.join(split_dir, f"{mode}.json")
+        with open(self.path_caption, encoding="utf-8") as source:
+            self.captions = json.load(source)
+        self.list = sorted(self.captions)
         self.num = len(self.list)
         self.size = 224
         
@@ -124,7 +88,6 @@ class T3G_Dataset(Dataset):
                                  std=[0.26862954, 0.26130258, 0.27577711])
         ])
 
-        self.valid_areas = ["northwest", "north", "northeast", "west", "central", "east", "southwest", "south", "southeast"]
         self.GRID_TO_NAME = {
             1: "northwest", 2: "north", 3: "northeast",
             4: "west", 5: "central", 6: "east",
@@ -132,17 +95,8 @@ class T3G_Dataset(Dataset):
         }
         self.NAME_TO_GRID = {name: idx for idx, name in self.GRID_TO_NAME.items()}
 
-        # quantity 词汇映射（标注文件中的占比用词 -> 数值）
+        # 与原版保持一致：quantity 词汇映射
         self.PROPORTION_MAP = {
-            # "all": 1.0,
-            # "large": 0.9,
-            # "moderate": 0.7,
-            # "scattered": 0.5,
-            # "small": 0.3,
-            # "few": 0.3,   # 兼容部分T3G标注用词
-            # "rare": 0.1,
-            # "none": 0.0,
-
             "all": 1.0,         # >99%
             "diffuse": 0.9,     # 80~99%
             "extensive": 0.7,  # 60~80%
@@ -171,22 +125,20 @@ class T3G_Dataset(Dataset):
 
         hot_zones = {}
         quantity = {}
-        proportion = {}
         cell_type = list(img_infos.keys())
         for cell_name in cell_type:
             cell_infos = img_infos[cell_name]
-            # hot_zones 与图像增强同步变换（九宫格）
+            # 与原版一致：hot_zones 同步增强（九宫格）
             hot_zones[cell_name] = tuple(self.transform_grids(list(cell_infos['hot_zones'].keys()), (hflip, vflip, angle)))
             quantity[cell_name] = cell_infos['quantity']
-            if self.mode != "train" and 'proportion' in cell_infos:
-                proportion[cell_name] = cell_infos['proportion']
 
-        cell = random.choice(cell_type)
+        if self.mode == "train":
+            cell = random.choice(cell_type)
         if self.mode == "train" and self.description == 'caption':
-            # caption 由规则模板生成（不直接读 JSON caption 字段）
-            captionA = self.generate_descriptions('captionA', cell, img_infos[cell])
-            captionB = self.generate_descriptions('captionB', cell, img_infos[cell])
-            captionC = self.generate_descriptions('captionC', cell, img_infos[cell])
+            # 与原版一致：caption 由规则生成（不直接读JSON caption字段）
+            captionA = self.generate_descriptions('captionA', cell, quantity[cell], hot_zones[cell])
+            captionB = self.generate_descriptions('captionB', cell, quantity[cell], hot_zones[cell])
+            captionC = self.generate_descriptions('captionC', cell, quantity[cell], hot_zones[cell])
 
             img_quantity_tensor, img_hot_zones_tensor = self.generate_img_tensor(cell_type, hot_zones, quantity, fusion=False)
             img_quantity_tensor, img_fusion_tensor = self.generate_img_tensor(cell_type, hot_zones, quantity, fusion=True)
@@ -199,7 +151,7 @@ class T3G_Dataset(Dataset):
             fusion = False
             if self.description == 'captionC':
                 fusion = True
-            caption = self.generate_descriptions(self.description, cell, img_infos[cell])
+            caption = self.generate_descriptions(self.description, cell, quantity[cell], hot_zones[cell])
             img_quantity_tensor, img_hot_zones_tensor = self.generate_img_tensor(cell_type, hot_zones, quantity, fusion=fusion)
             cell_quantity_tensor, cell_hot_zones_tensor = self.generate_cell_tensor(img_quantity_tensor, img_hot_zones_tensor, self.classes_to_idx[cell])
             if self.description == 'captionA':
@@ -207,8 +159,15 @@ class T3G_Dataset(Dataset):
             else:
                 return image, caption, img_hot_zones_tensor, cell_hot_zones_tensor
         else:
-            caption = [self.generate_descriptions(self.description, cell_name, img_infos[cell_name]) for cell_name in cell_type]
-            # print(caption)
+            caption = []
+            for cell_name in cell_type:
+                stored = img_infos[cell_name].get(self.description)
+                if stored is not None and (hflip, vflip, angle) == (0, 0, 0):
+                    caption.append(stored)
+                else:
+                    caption.append(self.generate_descriptions(
+                        self.description, cell_name, quantity[cell_name], hot_zones[cell_name]
+                    ))
             return image, gt, caption, cell_type, img_name
 
     def __len__(self):
@@ -238,33 +197,29 @@ class T3G_Dataset(Dataset):
             out.append(self.GRID_TO_NAME[idx2])
         return out
 
-    def generate_descriptions(self, description, cell, cell_infos):
-        # caption 文本模板
-        base_desc = 'This histopathological image contains '
-        if description == 'description1':
-            desc = base_desc + f"{cell} regions."
-        elif description == 'captionA':
-            desc = base_desc + f"{cell_infos['quantity']} {cell} regions."
-        elif description == 'captionB':
-            hot_zones = list(cell_infos['hot_zones'].keys())
-            pat = [zone if zone in hot_zones else "none" for zone in self.valid_areas]
-            desc = base_desc + f"{cell} regions." + " It mainly distributed in " + ' '.join(pat) + "."
-        elif description == 'captionC':
-            hot_zones = list(cell_infos['hot_zones'].keys())
-            pat = [zone if zone in hot_zones else "none" for zone in self.valid_areas]
-            desc = base_desc + f"{cell_infos['quantity']} {cell} regions." + " It mainly distributed in " + ' '.join(pat) + "."
-        else:
-            raise ValueError(f"Unsupported description: {description}")
-        return desc
-
+    # Annotations use a 99% cutoff for 'all' to tolerate a few anomalous pixels.
+    def generate_descriptions(self, description, cell, quantity, hot_zones):
+        if description == "description1":
+            return f"{cell.capitalize()}."
+        abundance = f"Overall {cell} abundance is {quantity}"
+        if description == "captionA":
+            return f"{abundance}."
+        grids = " ".join(str(index) for index in sorted(self.NAME_TO_GRID[zone] for zone in hot_zones))
+        if description == "captionB":
+            return (f"{cell.capitalize()} presence is localized in grid regions {grids}."
+                    if grids else f"{cell.capitalize()} has no localized grid regions.")
+        if description == "captionC":
+            return (f"{abundance} and localized in grid regions {grids}."
+                    if grids else f"{abundance}.")
+        raise ValueError(f"Unsupported description: {description}")
 
     def generate_img_tensor(self, cell_type, hot_zones, quantity, fusion=False):
-        img_quantity_tensor = torch.zeros(len(self.classes), dtype=torch.float32)
+        img_quantity_tensor = torch.zeros(len(self.classes) * 9, dtype=torch.float32)
         img_hot_zones_tensor = torch.zeros(len(self.classes) * 9, dtype=torch.float32)
         for i, cell in enumerate(self.classes):
             if cell in cell_type:
-                img_quantity_tensor[i] = self.PROPORTION_MAP[quantity[cell]]
                 start_idx = i * 9
+                img_quantity_tensor[start_idx:start_idx + 9] = self.PROPORTION_MAP[quantity[cell]] / 9
                 cell_hot_zones = hot_zones.get(cell, [])
                 for zone_name in cell_hot_zones:
                     idx = self.NAME_TO_GRID[zone_name]
@@ -277,9 +232,10 @@ class T3G_Dataset(Dataset):
 
 
     def generate_cell_tensor(self, img_quantity_tensor, img_hot_zones_tensor, idx):
-        cell_quantity_tensor = torch.zeros(len(self.classes), dtype=torch.float32)
+        cell_quantity_tensor = torch.zeros(len(self.classes) * 9, dtype=torch.float32)
         cell_hot_zones_tensor = torch.zeros(len(self.classes) * 9, dtype=torch.float32)
-        cell_quantity_tensor[idx] = img_quantity_tensor[idx]
+        cell_grid = slice(idx * 9, (idx + 1) * 9)
+        cell_quantity_tensor[cell_grid] = img_quantity_tensor[cell_grid]
         cell_hot_zones_tensor[idx * 9:(idx + 1) * 9] = img_hot_zones_tensor[idx * 9:(idx + 1) * 9]
         return cell_quantity_tensor, cell_hot_zones_tensor
 

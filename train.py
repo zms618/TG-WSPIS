@@ -5,7 +5,7 @@ This is the main entry point for training CLIP models with mutual learning.
 The script is organized for clarity and reproducibility, suitable for paper submission.
 
 Usage:
-    python train.py
+    python train_main.py
 """
 
 import torch
@@ -19,7 +19,7 @@ import os
 # Add project root to path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from src.config import TrainingConfig, ModelConfig, LossConfig
+from src.config import parse_run_config, TrainingConfig, ModelConfig, LossConfig
 from src.trainer import CLIPTrainer
 from src.utils import get_device, format_model_name, save_checkpoint
 from src.datasets import T3G_Dataset
@@ -75,7 +75,7 @@ def main():
     5. Saves checkpoints
     """
     # Initialize configurations
-    train_config = TrainingConfig()
+    train_config, _ = parse_run_config()
     model_config = ModelConfig()
     loss_config = LossConfig()
     

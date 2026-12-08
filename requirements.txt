@@ -1,24 +1,8 @@
-# TG-WSPIS dependencies (Python 3.10)
-#
-# NOTE: the "clip" package is NOT installed from PyPI (the PyPI "clip" package
-# is unrelated). It is the vendored OpenAI CLIP in ./CLIP and must be
-# installed separately:
-#     cd CLIP && pip install -e .
-#
-# PyTorch — install the CUDA build matching your system from https://pytorch.org
-torch>=2.0
-torchvision>=0.15
-
-# Text normalization / tokenizer backends used by the vendored CLIP
 ftfy
-regex
-packaging
-
-# Scientific and imaging stack
 numpy
+opencv-python-headless
+packaging
 Pillow
+regex
 scikit-image
-opencv-python
-
-# Progress bars
 tqdm

@@ -412,7 +412,7 @@ class CLIPEvaluator:
             >>> # ./ckpt/caption/best_Grad-EclipViT-B32.pth
         """
         model_name_clean = format_model_name(model_name)
-        best_miou = 0
+        best_miou = torch.tensor(float("-inf"))
         best_epoch = 0
         best_checkpoint_path = None
         
@@ -456,6 +456,9 @@ class CLIPEvaluator:
                     print(f"Checkpoint not found: {checkpoint_path} (also missing legacy: {legacy_path})")
                     continue
         
+        if not best_checkpoint_path:
+            raise FileNotFoundError(f"No checkpoints found for {dataset_name} in {checkpoint_dir}")
+
         # Save best model
         if best_checkpoint_path:
             import os
@@ -470,6 +473,7 @@ class CLIPEvaluator:
             else:
                 state_dict = checkpoint
             self.model.load_state_dict(state_dict)
+            os.makedirs(os.path.dirname(best_model_path), exist_ok=True)
             torch.save(self.model.state_dict(), best_model_path)
             print(f"Best model saved to: {best_model_path}")
         

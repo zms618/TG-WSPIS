@@ -1,30 +1,7 @@
-# Python
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Environments and secrets
-.venv/
-venv/
-.env
-.env.*
-
-# Editors and operating systems
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Local data, checkpoints, and experiment outputs
+*.egg-info/
 data/
-datasets/
-checkpoints/
-weights/
-outputs/
 runs/
-wandb/
-*.ckpt
-*.pth
-*.pt
+ckpt/
+outputs/
