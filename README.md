@@ -58,7 +58,7 @@ Cheng He, Yunhang Shen, Sheng Lian, Jipeng Wu, Chunxu Yang, Fufeng Chen, Xuri Ge
 
 ## Acknowledgments
 
-[CLIP](https://github.com/openai/CLIP) · [Grad-ECLIP](https://github.com/Cyang-Zhao/Grad-Eclip)
+TG-WSPIS builds on [CLIP](https://github.com/openai/CLIP) for image–text alignment and uses [Grad-ECLIP](https://github.com/Cyang-Zhao/Grad-Eclip) to generate class-specific heatmaps. We thank the authors of both projects for making their code publicly available.
 
 ## Contact
 
