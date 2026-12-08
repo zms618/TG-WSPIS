@@ -18,10 +18,6 @@ from src.per_image import PerImageEvaluator
 
 EPOCH_CHECKPOINT = re.compile(r"ViT-B32_epoch_(\d+)\.pth")
 PAPER_MIOU = {"BCSS-T3G": 0.7679, "WSSS4LUAD-T3G": 0.7535}
-PAPER_CLASS_IOU = {
-    "BCSS-T3G": [0.8433, 0.7744, 0.7068, 0.7471],
-    "WSSS4LUAD-T3G": [0.7943, 0.7508, 0.7155],
-}
 
 
 def collate_fn(batch):
@@ -55,7 +51,7 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
     confusion = np.stack([row["confusion"] for row in rows])
     tp, fp, fn = confusion.sum(axis=0).T
     class_iou = tp / np.maximum(tp + fp + fn, 1)
-    target = np.asarray(PAPER_CLASS_IOU[args.dataset])
+    miou = float(class_iou.mean())
     paper_miou = PAPER_MIOU[args.dataset]
     result = {
         "dataset": args.dataset,
@@ -63,13 +59,9 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
         "image_count": len(names),
         "epoch": epoch,
         "checkpoint": str(checkpoint),
-        "class_order": data.classes,
-        "class_iou": class_iou.tolist(),
-        "paper_class_iou": target.tolist(),
-        "class_iou_delta_pp": ((class_iou - target) * 100).tolist(),
-        "miou": float(class_iou.mean()),
+        "miou": miou,
         "paper_miou": paper_miou,
-        "miou_delta_pp": float((class_iou.mean() - paper_miou) * 100),
+        "miou_delta_pp": (miou - paper_miou) * 100,
     }
     output = args.output / f"{args.dataset}_{args.split}_{checkpoint.stem}"
     output.with_suffix(".json.tmp").write_text(json.dumps(result, indent=2) + "\n")
