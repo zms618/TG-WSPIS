@@ -50,7 +50,8 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
         raise ValueError("Inference output did not cover the release manifest in order")
     confusion = np.stack([row["confusion"] for row in rows])
     tp, fp, fn = confusion.sum(axis=0).T
-    miou = float(np.mean(tp / np.maximum(tp + fp + fn, 1)))
+    class_iou = tp / np.maximum(tp + fp + fn, 1)
+    miou = float(class_iou.mean())
     mdice = float(np.mean(2 * tp / np.maximum(2 * tp + fp + fn, 1)))
     mprecision = float(np.mean(tp / np.maximum(tp + fp, 1)))
     mrecall = float(np.mean(tp / np.maximum(tp + fn, 1)))
@@ -62,6 +63,7 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
         "epoch": epoch,
         "checkpoint": str(checkpoint),
         "miou": miou,
+        "class_iou": dict(zip(data.classes, class_iou.tolist())),
         "mdice": mdice,
         "mprecision": mprecision,
         "mrecall": mrecall,
@@ -76,6 +78,8 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
         f"mDice {mdice:.2%}, mPrecision {mprecision:.2%}, mRecall {mrecall:.2%}",
         flush=True,
     )
+    class_summary = ", ".join(f"{name} {value:.2%}" for name, value in result["class_iou"].items())
+    print(f"Class IoU: {class_summary}", flush=True)
     return miou
 
 

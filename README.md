@@ -50,7 +50,7 @@ python train.py --dataset BCSS-T3G
 python val.py --dataset BCSS-T3G
 ~~~
 
-Use `WSSS4LUAD-T3G` for the lung benchmark. Evaluation reports mIoU, mDice, mPrecision, and mRecall on the test split. Add `--split val` for validation. To evaluate pretrained checkpoints, place them in `runs/ckpt/<dataset>/caption/`.
+Use `WSSS4LUAD-T3G` for the lung benchmark. Evaluation reports mIoU, mDice, mPrecision, mRecall, and per-class IoU on the test split. Add `--split val` for validation. To evaluate pretrained checkpoints, place them in `runs/ckpt/<dataset>/caption/`.
 
 ## Authors
 
