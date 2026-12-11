@@ -73,13 +73,18 @@ def evaluate_checkpoint(args, data, evaluator, epoch, checkpoint):
     output = args.output / f"{args.dataset}_{args.split}_{checkpoint.stem}"
     output.with_suffix(".json.tmp").write_text(json.dumps(result, indent=2) + "\n")
     output.with_suffix(".json.tmp").replace(output.with_suffix(".json"))
-    print(
-        f"{args.dataset} {args.split} {checkpoint.stem}: mIoU {miou:.2%}, "
-        f"mDice {mdice:.2%}, mPrecision {mprecision:.2%}, mRecall {mrecall:.2%}",
-        flush=True,
-    )
-    class_summary = ", ".join(f"{name} {value:.2%}" for name, value in result["class_iou"].items())
-    print(f"Class IoU: {class_summary}", flush=True)
+    lines = [
+        "",
+        f"{args.dataset} | {args.split} | {checkpoint.stem}",
+        "Class-wise IoU",
+    ]
+    lines.extend(f"  {name:<14} {value:>7.2%}" for name, value in result["class_iou"].items())
+    lines.extend((
+        "Mean metrics",
+        f"  {'mIoU':>7} {'mDice':>7} {'mPrecision':>11} {'mRecall':>8}",
+        f"  {miou:>7.2%} {mdice:>7.2%} {mprecision:>11.2%} {mrecall:>8.2%}",
+    ))
+    print("\n".join(lines), flush=True)
     return miou
 
 
